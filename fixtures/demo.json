@@ -1,0 +1,193 @@
+[
+  {
+    "id": "demo-1",
+    "action": "manifest.register",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "data_count": 3,
+      "size": 7,
+      "artifact_digest": "486d2c6532f261f99802bdf65570002ec37a62a9b574a09c5f8900f255051292",
+      "slots": [
+        {
+          "index": 0,
+          "node": "node-0",
+          "digest": "24522fe056c31f9594fa3e5d29e1ac54005f9ac885746546e66f3aa29d1bc5d4"
+        },
+        {
+          "index": 1,
+          "node": "node-1",
+          "digest": "89ad0ca9072cffa772a2a9286b34cd0631397c4da82423978a5deb326afb6907"
+        },
+        {
+          "index": 2,
+          "node": "node-2",
+          "digest": "c8e7910bee3a7d263882fc6d8a6964b41dd05aa400f46c5079227dddf41bf6fa"
+        },
+        {
+          "index": 3,
+          "node": "node-3",
+          "digest": "0d26169ae156603fad1b603201d92f7bc60b5f7cc1ea47a76f3baae1f8dedd3d"
+        }
+      ]
+    }
+  },
+  {
+    "id": "demo-2",
+    "action": "publication.grant",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "grant_id": "artifact",
+      "principal": "artifact-operator",
+      "purpose": "artifact"
+    }
+  },
+  {
+    "id": "demo-3",
+    "action": "publication.grant",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "grant_id": "diagnostic",
+      "principal": "diagnostic-operator",
+      "purpose": "diagnostic"
+    }
+  },
+  {
+    "id": "demo-4",
+    "action": "fragment.observe",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "index": 0,
+      "node": "node-0",
+      "sequence": 1,
+      "bytes_hex": "736576"
+    }
+  },
+  {
+    "id": "demo-5",
+    "action": "fragment.observe",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "index": 1,
+      "node": "node-1",
+      "sequence": 1,
+      "bytes_hex": "ffffff"
+    }
+  },
+  {
+    "id": "demo-6",
+    "action": "fragment.observe",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "index": 2,
+      "node": "node-2",
+      "sequence": 1,
+      "bytes_hex": null
+    }
+  },
+  {
+    "id": "demo-7",
+    "action": "fragment.observe",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "index": 3,
+      "node": "node-3",
+      "sequence": 1,
+      "bytes_hex": "370b57"
+    }
+  },
+  {
+    "id": "demo-8",
+    "action": "inventory.capture",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "capture": "outage"
+    }
+  },
+  {
+    "id": "demo-9",
+    "action": "repair.attempt",
+    "args": {
+      "capture": "outage"
+    }
+  },
+  {
+    "id": "demo-10",
+    "action": "publication.publish",
+    "args": {
+      "publication": "artifact-outage",
+      "grant_id": "artifact",
+      "principal": "artifact-operator",
+      "purpose": "artifact",
+      "capture": "outage"
+    }
+  },
+  {
+    "id": "demo-11",
+    "action": "publication.publish",
+    "args": {
+      "publication": "diagnostic-outage",
+      "grant_id": "diagnostic",
+      "principal": "diagnostic-operator",
+      "purpose": "diagnostic",
+      "capture": "outage"
+    }
+  },
+  {
+    "id": "demo-12",
+    "action": "fragment.observe",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "index": 2,
+      "node": "node-2",
+      "sequence": 2,
+      "bytes_hex": "210000"
+    }
+  },
+  {
+    "id": "demo-13",
+    "action": "inventory.capture",
+    "args": {
+      "stripe": "sample",
+      "generation": 1,
+      "capture": "recovered"
+    }
+  },
+  {
+    "id": "demo-14",
+    "action": "repair.attempt",
+    "args": {
+      "capture": "recovered"
+    }
+  },
+  {
+    "id": "demo-15",
+    "action": "publication.publish",
+    "args": {
+      "publication": "artifact-recovered",
+      "grant_id": "artifact",
+      "principal": "artifact-operator",
+      "purpose": "artifact",
+      "capture": "recovered"
+    }
+  },
+  {
+    "id": "demo-16",
+    "action": "publication.publish",
+    "args": {
+      "publication": "diagnostic-recovered",
+      "grant_id": "diagnostic",
+      "principal": "diagnostic-operator",
+      "purpose": "diagnostic",
+      "capture": "recovered"
+    }
+  }
+]
