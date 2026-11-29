@@ -74,3 +74,34 @@ CREATE TABLE IF NOT EXISTS published_diagnostics (
     capture TEXT NOT NULL REFERENCES inventory_captures,
     content TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS writeback_orders (
+    order_id TEXT PRIMARY KEY,
+    stripe TEXT NOT NULL,
+    generation INTEGER NOT NULL,
+    slot INTEGER NOT NULL,
+    target_node TEXT NOT NULL,
+    target_path TEXT NOT NULL,
+    bytes_hex TEXT NOT NULL,
+    expected_digest TEXT NOT NULL,
+    capture TEXT NOT NULL,
+    status TEXT NOT NULL,
+    historical TEXT NOT NULL CHECK(historical IN ('proven','unknown','none')),
+    spare_node TEXT,
+    spare_path TEXT,
+    evidence_id TEXT,
+    updated_seq INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS writeback_events (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id TEXT NOT NULL,
+    event TEXT NOT NULL,
+    detail TEXT NOT NULL,
+    FOREIGN KEY(order_id) REFERENCES writeback_orders
+);
+CREATE TABLE IF NOT EXISTS spare_admissions (
+    shift TEXT NOT NULL,
+    spare_node TEXT NOT NULL,
+    order_id TEXT NOT NULL,
+    assigned_seq INTEGER NOT NULL,
+    PRIMARY KEY(shift, spare_node)
+);
