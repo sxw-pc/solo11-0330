@@ -40,6 +40,16 @@ def audit(source):
         for name in sorted(expected | actual):
             if name not in expected or name not in actual:
                 differences.append({"kind": "projection_table", "table": name})
-            elif snapshot(rebuilt, name) != snapshot(source, name):
-                differences.append({"kind": "business_projection", "table": name})
+            else:
+                live = snapshot(source, name)
+                rebuilt_rows = snapshot(rebuilt, name)
+                if name == "write_tickets":
+                    # Acknowledgement outcomes come from an independent node database; replay
+                    # recomputes every dispatch but cannot re-invent what the node reported.
+                    live = [{key: value for key, value in record.items()
+                             if key not in ("receipt", "evidence")} for record in live]
+                    rebuilt_rows = [{key: value for key, value in record.items()
+                                     if key not in ("receipt", "evidence")} for record in rebuilt_rows]
+                if rebuilt_rows != live:
+                    differences.append({"kind": "business_projection", "table": name})
     return {"verified": not differences, "commands": count, "differences": differences}

@@ -74,3 +74,32 @@ CREATE TABLE IF NOT EXISTS published_diagnostics (
     capture TEXT NOT NULL REFERENCES inventory_captures,
     content TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS write_tickets (
+    ticket TEXT PRIMARY KEY,
+    capture TEXT NOT NULL REFERENCES inventory_captures,
+    stripe TEXT NOT NULL,
+    generation INTEGER NOT NULL,
+    slot INTEGER NOT NULL,
+    node TEXT NOT NULL,
+    delivery_node TEXT NOT NULL,
+    expected_digest TEXT NOT NULL,
+    expected_bytes_hex TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('delivering','uncertain','delivered')),
+    delivery TEXT,
+    receipt TEXT,
+    message TEXT,
+    prior TEXT,
+    evidence TEXT,
+    FOREIGN KEY(stripe, generation) REFERENCES stripe_generations,
+    UNIQUE(capture, delivery_node)
+);
+CREATE TABLE IF NOT EXISTS node_counterparties (
+    node TEXT PRIMARY KEY,
+    mutating_capacity INTEGER NOT NULL DEFAULT 0 CHECK(mutating_capacity BETWEEN 0 AND 1),
+    restorer_capacity INTEGER NOT NULL DEFAULT 0 CHECK(restorer_capacity BETWEEN 0 AND 1)
+);
+CREATE TABLE IF NOT EXISTS node_reservations (
+    ticket TEXT PRIMARY KEY REFERENCES write_tickets,
+    node TEXT NOT NULL,
+    role TEXT NOT NULL CHECK(role IN ('restorer','mutating'))
+);

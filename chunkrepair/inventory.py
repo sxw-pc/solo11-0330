@@ -1,4 +1,7 @@
 """Versioned placement manifests and sequence-checked storage-node observations."""
+import json
+from pathlib import Path
+
 from .coding import MAX_ARTIFACT, decode_hex, sha_identifier
 from .store import row, rows
 from .values import fields, integer, require, signature, text
@@ -84,3 +87,40 @@ def observe(database, args):
 def latest_observation(database, stripe, generation, slot):
     return row(database, """SELECT * FROM fragment_observations WHERE stripe=? AND generation=? AND slot=?
                             ORDER BY sequence DESC LIMIT 1""", stripe, generation, slot)
+
+
+# --- Out-of-band file exchange with an independent node control end ----------------------------
+
+
+def send(root, name, message):
+    """Publish one message atomically; a reader never sees a half-written file."""
+    root = Path(root)
+    require(root.is_dir(), "unknown_exchange_directory", exchange=str(root))
+    target = root / name
+    temporary = target.with_name("." + target.name + ".partial")
+    temporary.write_text(json.dumps(message, sort_keys=True, ensure_ascii=True) + "\n", encoding="utf-8")
+    temporary.replace(target)
+    return target
+
+
+def receive(root, name):
+    """Read one message without consuming it, so an acknowledgement can be retried."""
+    path = Path(root) / name
+    require(path.is_file(), "writeback_message_missing", message=name)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def counterparty(database, args):
+    """Declare how much write work an independent node control end will accept this shift."""
+    fields(args, ("node", "mutating", "restorer"))
+    node = text(args["node"], "node")
+    mutating = integer(args["mutating"], "mutating", 0, 1)
+    restorer = integer(args["restorer"], "restorer", 0, 1)
+    row_now = row(database, "SELECT * FROM node_counterparties WHERE node=?", node)
+    if row_now is None:
+        database.execute("INSERT INTO node_counterparties VALUES (?,?,?)", (node, mutating, restorer))
+    else:
+        database.execute("UPDATE node_counterparties SET mutating_capacity=?, restorer_capacity=? "
+                         "WHERE node=?", (mutating, restorer, node))
+    return {"status": "counterparty_declared", "node": node, "mutating": mutating, "restorer": restorer}
+

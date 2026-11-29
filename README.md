@@ -26,6 +26,17 @@ python -B -m unittest discover -s tests -t . -v
 | `repair.attempt` | 提交 `capture`，以固化盘点为依据尝试恢复或完整验算。检查重建槽摘要、XOR 一致性、零填充和原工件 SHA-256。 |
 | `publication.grant` / `publication.revoke` | 发行或撤回固定主体、用途和条带代次的 `grant_id`。 |
 | `publication.publish` | 使用 `publication`、`grant_id`、`principal`、`purpose` 与 `capture`。诊断报告输出槽位、节点、接报序次和结果。工件报告输出经过验算的字节与证明摘要。 |
+| `writeback.issue` | 对一份已验算、且确实重建了某槽的盘点开工单，给出 `capture` 与目标 `node`。未重建槽的完整盘点会被拒绝。 |
+| `writeback.deliver` | 记录在途意图并把带编号的写请求写入交换目录（`ticket`、`exchange`、`nonce`）。重投沿用同一编号。 |
+| `writeback.acknowledge` | 读取节点自己的回执并把结果落库。节点若只报告字节已相等而未发生编号写，结果记为未证明，不能当作本工作完成。 |
+| `writeback.dispatch` | 在原写无法证明且代次已被替换时，把工作交给独立备用节点并保留“以前是否发生仍未知”。 |
+| `writeback.reserve` | 借用备用节点；容量按节点持久占用，本班只能接一个工作。 |
+| `writeback.replacement` | 用新代次的真实接报结掉有证据的原写为历史完成。 |
+| `writeback.verify` / `writeback.verified` | 让节点重读自身介质并回报摘要与累计写次数。 |
+
+## 物理回写与交接
+
+重建决策只证明可以用现有碎片算出字节，不证明介质已改写。工作台与每个节点控制端各用独立 SQLite 文件（`store.py` / `node.py`），只通过临时目录里的完整文件收发，不共用事务。节点在回答前把介质与带编号的投递账本一并提交，同一编号重投时重放账本而不是再写一次。回执丢失后工作台保留在途意图；重投可接回节点已记录的结果。若节点只发现字节早已相等（对照组由正常维护写入），工作台把该工作记为未证明，并要求换个真正的写者。代次被替换后，原节点不再接受该工作：能证明的按历史完成结掉，不能证明的交给一个独立备用节点真写并复验。回传的节点证据摘要与账本按实检查。
 
 `init` 创建库，`apply commands.json` 接受单个 JSON 命令或命令数组，`apply -` 从标准输入读取。每个命令使用 `id`、`action`、`args` 三个属性。参见 `fixtures/demo.json` 的完整输入。完全同义的 JSON 键顺序重投返回原收据。换 `id` 后重新提出业务请求，领域命令会再次检查当前约束。`snapshot TABLE` 按确定性顺序读取业务投影，供本地可信操作员使用。
 
